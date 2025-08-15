@@ -1,0 +1,51 @@
+services:
+    app:
+        build:
+            context: ./
+            dockerfile: app.Dockerfile
+        image: my-laravel-app
+        container_name: manajemen_laravel_app
+        volumes:
+            - ./:/var/www/html
+        env_file:
+            - .env
+        depends_on:
+            - db
+    web:
+        image: nginx:alpine
+        container_name: manajemen_laravel_web
+        volumes:
+            - ./:/var/www/html
+            - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+        ports:
+            - "8080:80"
+        depends_on:
+            - app
+    db:
+        image: mysql:8.0
+        container_name: manajemen_laravel_db
+        environment:
+            MYSQL_DATABASE: ${DB_DATABASE}
+            MYSQL_ROOT_PASSWORD: "userPass"
+            MYSQL_PASSWORD: ${DB_PASSWORD}
+            MYSQL_USER: ${DB_USERNAME}
+        ports:
+            - "3306:3306"
+        volumes:
+            - db:/var/lib/mysql
+    phpmyadmin:
+        image: phpmyadmin:latest
+        container_name: manajemen_laravel_phpadmin
+        environment:
+            PMA_HOST: ${DB_HOST}
+            PMA_PORT: ${DB_PORT}
+            PMA_USER: ${DB_USERNAME}
+            PMA_PASSWORD: ${DB_PASSWORD}
+        depends_on:
+            - db
+        ports:
+            - "8888:80"
+
+
+volumes:
+    db:
